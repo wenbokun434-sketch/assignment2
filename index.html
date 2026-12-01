@@ -1,0 +1,1016 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Power to Draw Lines — Geography × Economic Dimension</title>
+<style>
+  :root{
+    --paper:#F5F0E6; --paper2:#EFE7D8; --ink:#1B1917; --ink2:#4E463A; --ink3:#7A7062;
+    --rule:#D2C6B2; --rule2:#E4DAC7; --verm:#A63A2B; --castile:#A8842B; --portugal:#2B5E6D;
+    --serif:Georgia,"Iowan Old Style","Times New Roman","Songti SC","SimSun",serif;
+    --sans:"Segoe UI","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
+    -webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(rgba(0,0,0,.032) 1px,transparent 0);background-size:3px 3px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 40px;width:100%}
+  .kicker{font-family:var(--sans);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink3)}
+
+  /* progress + rail */
+  #prog{position:fixed;top:0;left:0;height:2px;background:var(--verm);width:0;z-index:60;transition:width .1s linear}
+  .rail{position:fixed;left:18px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:13px}
+  .rail a{width:7px;height:7px;border-radius:50%;border:1px solid var(--ink3);display:block;
+    transition:background .3s,border-color .3s,transform .3s;position:relative}
+  .rail a.on{background:var(--verm);border-color:var(--verm);transform:scale(1.25)}
+  .rail a span{position:absolute;left:16px;top:50%;transform:translateY(-50%) translateX(-4px);
+    font-family:var(--sans);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);
+    white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;background:var(--paper);padding:2px 6px}
+  .rail a:hover span{opacity:1;transform:translateY(-50%) translateX(0)}
+
+  /* lang toggle */
+  #lang{position:fixed;right:20px;top:18px;z-index:60;display:flex;border:1px solid var(--ink);background:var(--paper)}
+  #lang button{font-family:var(--sans);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+    background:none;border:0;padding:7px 11px;cursor:pointer;color:var(--ink2)}
+  #lang button.on{background:var(--ink);color:var(--paper)}
+
+  /* cover */
+  .cover{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:90px 0 70px;position:relative}
+  .cover .frame{position:absolute;inset:26px;border:1px solid var(--rule);pointer-events:none}
+  .cover .frame::after{content:"";position:absolute;inset:5px;border:1px solid var(--rule2)}
+  .cover .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:54px}
+  .cover h1{font-size:clamp(42px,6.6vw,88px);line-height:.98;margin:0 0 8px;font-weight:400;letter-spacing:-.02em}
+  .cover h1 em{font-style:italic;color:var(--verm)}
+  .cover h2{font-size:clamp(15px,1.5vw,19px);font-weight:400;color:var(--ink2);margin:0 0 46px;font-style:italic}
+  .argument{border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);padding:26px 0;
+    display:grid;grid-template-columns:150px 1fr;gap:30px;align-items:start}
+  .argument p{font-size:clamp(17px,1.9vw,23px);line-height:1.5;margin:0}
+  .scrollcue{position:absolute;bottom:38px;left:50%;transform:translateX(-50%);font-family:var(--sans);
+    font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink3);text-align:center;
+    display:flex;flex-direction:column;align-items:center;gap:10px}
+  .scrollcue span:last-child{display:block;width:1px;height:40px;background:var(--ink3)}
+  .covershow{position:absolute;right:64px;top:168px;width:320px;height:316px;opacity:.9}
+  .covershow .g{position:absolute;inset:0;background-image:
+      repeating-linear-gradient(to right,var(--rule2) 0 1px,transparent 1px 34px),
+      repeating-linear-gradient(to bottom,var(--rule2) 0 1px,transparent 1px 34px)}
+  .covershow .m{position:absolute;top:-14px;bottom:-14px;left:48%;width:2px;background:var(--verm)}
+  .covershow .k{position:absolute;left:0;right:0;top:-26px;font-family:var(--sans);
+      font-size:8px;letter-spacing:.2em;color:var(--ink3);white-space:nowrap;text-align:center}
+  .covershow .cap{position:absolute;left:0;right:0;bottom:-26px;font-family:var(--sans);font-size:8px;
+      letter-spacing:.18em;color:var(--ink3);text-align:center;text-transform:uppercase}
+  @media (max-width:1100px){.covershow{display:none}}
+
+  /* station */
+  .station{min-height:100vh;padding:78px 0 60px;border-top:1px solid var(--rule);
+    display:flex;flex-direction:column;justify-content:center;position:relative}
+  .head{display:grid;grid-template-columns:150px 1fr;gap:30px;align-items:start;margin-bottom:26px}
+  .no{font-family:var(--sans);font-size:11px;letter-spacing:.22em;color:var(--verm);text-transform:uppercase;line-height:1.7;
+    border-top:1px solid var(--verm);padding-top:8px}
+  .no b{display:block;font-family:var(--serif);font-size:52px;font-weight:400;letter-spacing:0;color:var(--ink);line-height:1;margin-top:2px}
+  .place{font-size:clamp(26px,3.2vw,40px);line-height:1.06;margin:0 0 6px;font-weight:400}
+  .date{font-family:var(--sans);font-size:12px;letter-spacing:.16em;color:var(--ink3);text-transform:uppercase}
+  .lede{font-size:16.5px;line-height:1.62;color:var(--ink2);margin:14px 0 0;max-width:66ch}
+  .lede b{color:var(--ink);font-weight:600}
+
+  /* chart object */
+  .gridfig{position:relative;border:1px solid var(--rule);background:#FBF7EE;overflow:hidden}
+  .gridfig .grid{position:absolute;inset:0;
+    background-image:
+      repeating-linear-gradient(to right,var(--rule) 0 1px,transparent 1px var(--gx,4.545%)),
+      repeating-linear-gradient(to bottom,var(--rule) 0 1px,transparent 1px var(--gy,11.765%));
+    opacity:.8;transition:transform .9s cubic-bezier(.4,0,.2,1)}
+  .gridfig .grid.faint{opacity:.4}
+  .furni{position:absolute;font-family:var(--sans);font-size:8px;letter-spacing:.1em;color:var(--ink3);
+    pointer-events:none;z-index:1}
+  .furni.lat{left:5px;transform:translateY(-50%)}
+  .furni.lon{bottom:3px;transform:translateX(-50%)}
+  .equator{position:absolute;left:0;right:0;border-top:1px dashed rgba(78,70,58,.45);z-index:1}
+  .tropic{position:absolute;left:0;right:0;border-top:1px dotted rgba(78,70,58,.3);z-index:1}
+  .rose{position:absolute;z-index:2;opacity:.65}
+
+  .place-dot{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--ink);
+    transform:translate(-50%,-50%);transition:top .8s cubic-bezier(.4,0,.2,1),left .3s,opacity .5s,box-shadow .3s;z-index:4}
+  .place-dot.dim{opacity:.4}
+  .place-dot.spot{width:8px;height:8px;background:var(--verm);box-shadow:0 0 0 4px rgba(166,58,43,.15)}
+  .place-dot.hi{box-shadow:0 0 0 5px rgba(166,58,43,.28);background:var(--verm);z-index:6}
+  .place-label{position:absolute;font-family:var(--sans);font-size:9.5px;letter-spacing:.05em;color:var(--ink2);
+    transform:translate(7px,-50%);white-space:nowrap;transition:top .8s cubic-bezier(.4,0,.2,1),opacity .6s;z-index:6;
+    background:rgba(251,247,238,.94);padding:1px 3px}
+  .place-label.left{transform:translate(-100%,-50%);padding-right:7px;text-align:right}
+  .place-label.up{transform:translate(7px,-170%)}
+
+  .figcap{font-family:var(--sans);font-size:10px;letter-spacing:.12em;color:var(--ink3);margin-top:9px;text-transform:uppercase}
+
+  .btn{font-family:var(--sans);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    background:none;border:1px solid var(--ink);color:var(--ink);padding:10px 18px;cursor:pointer;
+    transition:background .22s,color .22s}
+  .btn:hover{background:var(--ink);color:var(--paper)}
+  .btn.verm{border-color:var(--verm);color:var(--verm)}
+  .btn.verm:hover{background:var(--verm);color:var(--paper)}
+  .btn.sm{padding:7px 12px;font-size:9.5px}
+  .ctrls{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .stat{font-family:var(--sans);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)}
+
+  /* station 1 split */
+  .split{display:grid;grid-template-columns:1.05fr 1fr;gap:34px;align-items:start}
+  .search{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ink);padding:6px 0;margin-bottom:4px}
+  .search input{flex:1;border:0;background:none;font-family:var(--sans);font-size:12px;color:var(--ink);outline:none}
+  .search input::placeholder{color:var(--ink3)}
+  .ledger{border-top:1px solid var(--ink)}
+  .row{display:flex;justify-content:space-between;gap:16px;padding:8px 4px;border-bottom:1px solid var(--rule);
+    font-family:var(--sans);font-size:11.5px;color:var(--ink2);cursor:default;transition:background .2s}
+  .row b{font-weight:600;color:var(--ink);font-family:var(--serif);font-size:13.5px}
+  .row.hot{background:linear-gradient(90deg,rgba(166,58,43,.1),transparent)}
+  .row.hot b{color:var(--verm)}
+  .row.hide{display:none}
+
+  /* climes */
+  .clime{position:absolute;left:0;right:0;border-top:1px solid rgba(166,58,43,.4);
+    background:rgba(166,58,43,.05);opacity:0;transition:opacity .6s ease,transform .6s ease;transform:scaleY(.75);z-index:2}
+  .clime.on{opacity:1;transform:none}
+  .clime span{position:absolute;right:11px;top:50%;transform:translateY(-50%);
+    font-family:var(--sans);font-size:9px;letter-spacing:.16em;color:var(--verm);white-space:nowrap}
+
+  /* sheets */
+  .sheetgrid{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;transition:opacity .5s}
+  .sheetgrid.on{opacity:.85}
+  .sheetgrid div{position:absolute;border-right:1px dotted rgba(166,58,43,.35);border-bottom:1px dotted rgba(166,58,43,.35);
+    font-family:var(--sans);font-size:7px;color:rgba(166,58,43,.85);letter-spacing:.1em}
+  .sheetgrid div.rowlab{display:flex;align-items:center;border:0;font-size:8px;padding-left:38px}
+  .sheetgrid div.collab{display:flex;justify-content:center;align-items:flex-start;padding-top:2px;border:0;font-size:7px}
+
+  /* print */
+  .sheet{position:absolute;left:50%;top:50%;width:186px;height:126px;margin:-63px 0 0 -93px;
+    background:#FBF7EE;border:1px solid var(--ink);z-index:3;
+    background-image:repeating-linear-gradient(to right,rgba(0,0,0,.07) 0 1px,transparent 1px 15%),
+                     repeating-linear-gradient(to bottom,rgba(0,0,0,.07) 0 1px,transparent 1px 25%);
+    transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .5s}
+  .sheet::after{content:"";position:absolute;inset:9px;border:1px solid var(--rule)}
+  .sheet span{position:absolute;bottom:12px;left:13px;font-family:var(--sans);font-size:8px;letter-spacing:.16em;color:var(--ink3)}
+  .counter{position:absolute;left:18px;bottom:14px;font-family:var(--serif);font-size:38px;color:var(--verm);z-index:6;
+    opacity:0;transition:opacity .4s;font-variant-numeric:tabular-nums}
+  .counter.on{opacity:1}
+  .counter small{display:block;font-family:var(--sans);font-size:8px;letter-spacing:.2em;color:var(--ink3);text-transform:uppercase}
+
+  /* meridian */
+  .meridian{position:absolute;top:0;bottom:0;width:2px;background:var(--verm);cursor:ew-resize;
+    transform:translateX(-1px);z-index:8;outline:none}
+  .meridian::before{content:"";position:absolute;left:-12px;top:0;bottom:0;width:26px}
+  .meridian .knob{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--verm);color:var(--paper);
+    font-family:var(--sans);font-size:9px;letter-spacing:.16em;padding:5px 9px;white-space:nowrap}
+  .meridian.anti{width:1px;background:transparent;border-left:1px dashed var(--verm);opacity:.85;cursor:default}
+  .meridian.anti::before{display:none}
+  .meridian.anti .knob{background:var(--paper);color:var(--verm);border:1px solid var(--verm);top:6px;bottom:auto}
+  .meridian.anti .knob.left{left:auto;right:8px;transform:none}
+  .tint{position:absolute;top:0;bottom:0;z-index:1}
+  .tint.castile{left:0;background:rgba(168,132,43,.14)}
+  .tint.portugal{right:0;background:rgba(43,94,109,.14)}
+  .legend{display:flex;gap:22px;font-family:var(--sans);font-size:9.5px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--ink2);margin-top:10px;flex-wrap:wrap;align-items:center}
+  .legend i{display:inline-block;width:10px;height:10px;margin-right:7px;vertical-align:-1px}
+  .legend .c{background:rgba(168,132,43,.62)}
+  .legend .p{background:rgba(43,94,109,.62)}
+  .legend .a{width:0;height:12px;border-left:1px dashed var(--verm);margin-right:7px}
+
+  .ledger2{margin-top:14px;display:grid;grid-template-columns:repeat(2,1fr);gap:0 44px;border-top:1px solid var(--ink)}
+  .lrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;
+    border-bottom:1px solid var(--rule);font-family:var(--sans);font-size:11px;color:var(--ink2)}
+  .tag{font-size:8.5px;letter-spacing:.13em;padding:2px 6px;border:1px solid currentColor;white-space:nowrap}
+  .tag.c{color:var(--castile)} .tag.p{color:var(--portugal)} .tag.n{color:var(--ink3)} .tag.d{color:var(--verm)}
+  .note{margin-top:14px;font-size:13.5px;line-height:1.6;color:var(--ink2);border-left:2px solid var(--verm);padding-left:15px;max-width:76ch}
+  .note b{color:var(--ink)}
+
+  /* coda */
+  .coda{display:grid;grid-template-columns:420px 1fr;gap:56px;align-items:start}
+  .pass{border:1px solid var(--ink);padding:22px 24px;position:relative;
+    background:repeating-linear-gradient(135deg,rgba(0,0,0,.018) 0 6px,transparent 6px 12px)}
+  .pass h4{margin:0 0 6px;font-size:11.5px;letter-spacing:.2em;font-family:var(--sans);text-transform:uppercase}
+  .pass p{margin:0;font-size:12px;line-height:1.8;color:var(--ink2);font-family:var(--sans);padding-right:78px}
+  .seal{position:absolute;right:16px;top:14px;width:56px;height:56px;border:1px solid var(--verm);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-family:var(--sans);font-size:7.5px;
+    letter-spacing:.1em;color:var(--verm);text-align:center;line-height:1.3;transform:rotate(-8deg);
+    transition:transform .5s cubic-bezier(.2,1.6,.4,1),opacity .4s}
+  .seal.stamped{transform:rotate(-8deg) scale(1.06);border-width:2px;opacity:.95}
+  .seal:not(.stamped){opacity:.35}
+  .ports{border-top:1px solid var(--ink)}
+  .port{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:baseline;padding:10px 0;
+    border-bottom:1px solid var(--rule);font-family:var(--sans);font-size:11px;color:var(--ink2)}
+  .port b{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--ink)}
+  .port i{font-style:normal;font-size:9px;letter-spacing:.13em;color:var(--ink3);text-transform:uppercase}
+
+  /* sources drawer */
+  .chip{font-family:var(--sans);font-size:8.5px;letter-spacing:.1em;color:var(--ink3);border:1px solid var(--rule);
+    background:none;padding:3px 7px;cursor:pointer;text-transform:uppercase;transition:border-color .2s,color .2s}
+  .chip:hover{border-color:var(--verm);color:var(--verm)}
+  #drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,92vw);background:var(--paper2);
+    border-left:1px solid var(--ink);z-index:80;transform:translateX(101%);transition:transform .45s cubic-bezier(.2,.8,.2,1);
+    padding:34px 30px;overflow-y:auto}
+  #drawer.open{transform:none}
+  #drawer h3{font-size:20px;margin:0 0 14px;font-weight:400}
+  #drawer ol{margin:0;padding-left:16px}
+  #drawer li{font-family:var(--sans);font-size:10.5px;line-height:1.7;color:var(--ink2);margin-bottom:10px}
+  #scrim{position:fixed;inset:0;background:rgba(27,25,23,.25);z-index:70;opacity:0;pointer-events:none;transition:opacity .4s}
+  #scrim.on{opacity:1;pointer-events:auto}
+  #srcBtn{position:fixed;right:20px;bottom:20px;z-index:65}
+
+  footer{display:flex;justify-content:space-between;font-family:var(--sans);font-size:10px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);padding:22px 0;border-top:1px solid var(--rule)}
+
+  @media (max-width:940px){
+    .wrap{padding:0 22px}
+    .head,.argument,.split,.coda{grid-template-columns:1fr;gap:14px}
+    .ledger2{grid-template-columns:1fr}
+    .rail{display:none}
+    .place-label{font-size:8px}
+    .cover .frame{display:none}
+  }
+  body.poster{background-image:none}
+  body.poster .cover,body.poster .sources-sec,body.poster footer,body.poster .rail,
+  body.poster #prog,body.poster #lang,body.poster #srcBtn{display:none}
+  body.poster .station{min-height:100vh;border-top:0;padding:44px 0 36px}
+  body.poster .head{margin-bottom:20px}
+</style>
+</head>
+<body>
+
+<div id="prog"></div>
+
+<nav class="rail" aria-label="stations">
+  <a href="#cover"><span data-en="Cover" data-zh="封面">Cover</span></a>
+  <a href="#s1"><span data-en="The table" data-zh="坐标表">The table</span></a>
+  <a href="#s2"><span data-en="The climes" data-zh="气候带">The climes</span></a>
+  <a href="#s3"><span data-en="Turned over" data-zh="翻转">Turned over</span></a>
+  <a href="#s4"><span data-en="Printed" data-zh="印刷">Printed</span></a>
+  <a href="#s5"><span data-en="The line" data-zh="那条线">The line</span></a>
+  <a href="#s6"><span data-en="The pass" data-zh="通行证">The pass</span></a>
+</nav>
+
+<div id="lang">
+  <button data-lang="en" class="on">EN</button><button data-lang="zh">中文</button>
+</div>
+
+<!-- ================= COVER ================= -->
+<header class="cover" id="cover">
+  <div class="frame"></div>
+  <div class="wrap">
+    <div class="top">
+      <span class="kicker" data-en="Assignment 2 · AI-Assisted Work" data-zh="作业二 · AI 辅助作品">Assignment 2 · AI-Assisted Work</span>
+    </div>
+    <h1>The Power to<br><em>Draw Lines</em></h1>
+    <h2 data-en="Six operations on one object: the coordinate grid.<br>From Alexandria to Tordesillas, and what happened after."
+        data-zh="同一件东西，六次操作：坐标网格。<br>从亚历山大港到托德西利亚斯，以及之后发生的事。">
+      Six operations on one object: the coordinate grid.<br>From Alexandria to Tordesillas, and what happened after.</h2>
+    <div class="argument">
+      <span class="kicker" data-en="The argument" data-zh="论点">The argument</span>
+      <p data-en="Geography turned the world from a set of places into a grid of coordinates; whoever held that grid could draw lines across the ocean — and the meridian of Tordesillas, 1494, is the moment geographical knowledge became economic power."
+         data-zh="地理学把世界从一个一个地方，变成了一张坐标网格。谁掌握这张网格，谁就能在海上画线——1494 年的托德西利亚斯经线，就是地理知识变成经济权力的那一刻。">
+        Geography turned the world from a set of places into a grid of coordinates; whoever held that grid
+        could draw lines across the ocean — and the meridian of Tordesillas, 1494, is the moment geographical
+        knowledge became economic power.</p>
+    </div>
+    <div class="covershow" aria-hidden="true">
+      <div class="g"></div>
+      <div class="m"></div>
+      <div class="k" data-en="GEOGRAPHY × ECONOMIC" data-zh="地理学 × 经济维度">GEOGRAPHY × ECONOMIC</div>
+      <div class="cap" data-en="one object, six operations" data-zh="一件东西，六次操作">one object, six operations</div>
+    </div>
+    <div class="scrollcue"><span data-en="Scroll" data-zh="向下">Scroll</span><span></span></div>
+  </div>
+</header>
+
+<!-- ================= S1 ================= -->
+<section class="station" id="s1">
+  <div class="wrap">
+    <div class="head">
+      <div class="no"><span data-en="Station" data-zh="第一站">Station</span><b>01</b></div>
+      <div>
+        <h3 class="place" data-en="Alexandria — the world as a table" data-zh="亚历山大港——世界成为一张表">Alexandria — the world as a table</h3>
+        <div class="date" data-en="c. 150 CE · Claudius Ptolemy, Geographia" data-zh="约公元 150 年 · 托勒密《地理学指南》">c. 150 CE · Claudius Ptolemy, <i>Geographia</i></div>
+        <p class="lede" data-en="Ptolemy lists about <b>eight thousand places</b>, each as a pair of numbers: latitude, longitude. A harbour, a mountain pass, a river mouth — all reduced to two figures that any reader can copy."
+           data-zh="托勒密把约<b>八千处地点</b>写成一对数字：纬度、经度。港口、山口、河口——全部压缩成任何读者都能抄下来的两个数。">
+          Ptolemy lists about <b>eight thousand places</b>, each as a pair of numbers: latitude, longitude.
+          A harbour, a mountain pass, a river mouth — all reduced to two figures that any reader can copy.</p>
+      </div>
+    </div>
+    <div class="split">
+      <div>
+        <div class="search">
+          <span class="kicker" data-en="Find a place" data-zh="查找地点">Find a place</span>
+          <input id="find" type="text" placeholder="Alexandria, Muziris, Bactra…" aria-label="filter places">
+        </div>
+        <div class="ledger" id="ledger"></div>
+        <p class="note" data-en="On this page a city is not a place you can stand in. It is <b>two numbers</b> — and that is what makes it portable."
+           data-zh="在这一页上，城市不是你能站进去的地方，而是<b>两个数字</b>——正因如此，它才能被带走。">
+          On this page a city is not a place you can stand in. It is <b>two numbers</b> — and that is what makes it portable.</p>
+      </div>
+      <div>
+        <div class="gridfig" id="fig1" style="height:330px">
+          <div class="grid"></div>
+          <div id="dots1"></div>
+        </div>
+        <div class="figcap" data-en="Hover a row to find it on the grid" data-zh="把鼠标移到某一行，就能在网格上找到它">Hover a row to find it on the grid</div>
+      </div>
+    </div>
+    <div class="ctrls">
+      <button class="chip" data-src="1" data-en="Sources · 1, 2" data-zh="来源 · 1, 2">Sources · 1, 2</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S2 ================= -->
+<section class="station" id="s2">
+  <div class="wrap">
+    <div class="head">
+      <div class="no"><span data-en="Station" data-zh="第二站">Station</span><b>02</b></div>
+      <div>
+        <h3 class="place" data-en="Baghdad — the table re-filed" data-zh="巴格达——把表格重新归档">Baghdad — the table re-filed</h3>
+        <div class="date" data-en="c. 833 · al-Khwārizmī, Ṣūrat al-arḍ" data-zh="约 833 年 · 花拉子米《大地的形状》">c. 833 · al-Khwārizmī, <i>Ṣūrat al-arḍ</i></div>
+        <p class="lede" data-en="At the court of al-Maʾmūn the Greek table is not preserved; it is <b>re-ordered</b>. Ptolemy's coordinates are sorted into the seven <i>climes</i> — horizontal belts of climate and latitude. The same data now has a filing system of its own."
+           data-zh="在马蒙的宫廷里，希腊的表格不是被“保存”，而是被<b>重新排序</b>。托勒密的坐标被归进七个<i>气候带</i>（iqlīm）——按气候与纬度划出的横带。同一批数据，从此有了一套自己的归档方式。">
+          At the court of al-Maʾmūn the Greek table is not preserved; it is <b>re-ordered</b>. Ptolemy's
+          coordinates are sorted into the seven <i>climes</i> — horizontal belts of climate and latitude.
+          The same data now has a filing system of its own.</p>
+      </div>
+    </div>
+    <div class="gridfig" id="fig2" style="height:330px">
+      <div class="grid"></div><div id="climes"></div><div id="dots2"></div>
+    </div>
+    <div class="figcap" data-en="The places named in the Geographia, plotted on a modern graticule"
+         data-zh="《地理学指南》中提到的地点，绘于现代经纬网上">The places named in the Geographia, plotted on a modern graticule</div>
+    <div class="ctrls">
+      <button class="btn verm" id="climeBtn" data-en="Show the seven climes" data-zh="显示七气候带">Show the seven climes</button>
+      <span class="stat" id="climeState" data-en="Ptolemy's table" data-zh="托勒密的表格">Ptolemy's table</span>
+      <button class="chip" data-src="2" data-en="Sources · 2" data-zh="来源 · 2">Sources · 2</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S3 ================= -->
+<section class="station" id="s3">
+  <div class="wrap">
+    <div class="head">
+      <div class="no"><span data-en="Station" data-zh="第三站">Station</span><b>03</b></div>
+      <div>
+        <h3 class="place" data-en="Palermo — the map turns over" data-zh="巴勒莫——把地图翻过来">Palermo — the map turns over</h3>
+        <div class="date" data-en="1154 · al-Idrīsī, for King Roger II of Sicily" data-zh="1154 年 · 伊德里西，为西西里国王罗杰二世而作">1154 · al-Idrīsī, for King Roger II of Sicily</div>
+        <p class="lede" data-en="Seventy sheets and one world map. Al-Idrīsī puts <b>south at the top</b> — the direction of a map is a convention, and conventions can be chosen. Sicily, newly conquered by the Normans, pays for the work of a Muslim geographer."
+           data-zh="七十幅分区图，加一幅世界图。伊德里西把<b>南方放在上面</b>——地图的“上”是一种约定，而约定是可以被选择的。刚被诺曼人征服的西西里，出资供养了一位穆斯林地理学家的工作。">
+          Seventy sheets and one world map. Al-Idrīsī puts <b>south at the top</b> — the direction of a map
+          is a convention, and conventions can be chosen. Sicily, newly conquered by the Normans, pays for
+          the work of a Muslim geographer.</p>
+      </div>
+    </div>
+    <div class="gridfig" id="fig3" style="height:330px">
+      <div class="grid" id="grid3"></div><div id="dots3"></div><div class="sheetgrid" id="sheetgrid"></div>
+      <div class="furni" id="orient3" style="right:9px;bottom:6px;letter-spacing:.2em">N ↑</div>
+    </div>
+    <div class="figcap" id="cap3" data-en="North at the top — our convention" data-zh="北在上——我们的约定">North at the top — our convention</div>
+    <div class="ctrls">
+      <button class="btn verm" id="turnBtn" data-en="Turn the map" data-zh="翻转地图">Turn the map</button>
+      <button class="btn" id="sheetBtn" data-en="Show the 70 sheets" data-zh="显示七十幅图幅">Show the 70 sheets</button>
+      <span class="stat" id="turnState" data-en="North at the top" data-zh="北在上">North at the top</span>
+      <button class="chip" data-src="2" data-en="Sources · 2" data-zh="来源 · 2">Sources · 2</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S4 ================= -->
+<section class="station" id="s4">
+  <div class="wrap">
+    <div class="head">
+      <div class="no"><span data-en="Station" data-zh="第四站">Station</span><b>04</b></div>
+      <div>
+        <h3 class="place" data-en="Florence — the map becomes copyable" data-zh="佛罗伦萨——地图可以被复制">Florence — the map becomes copyable</h3>
+        <div class="date" data-en="1406 · Jacobus Angelus translates Ptolemy · 1477 · Bologna, the first printed atlas"
+             data-zh="1406 年 · 雅各布·安杰利译出拉丁文本 · 1477 年 · 博洛尼亚，第一部带地图的印本">1406 · Jacobus Angelus translates Ptolemy · 1477 · Bologna, the first printed atlas</div>
+        <p class="lede" data-en="The Greek text comes back to Italy, is translated into Latin, and then <b>printed</b>. A map that had to be copied by hand can now be reproduced by the hundred — and carried by people who are not scholars: pilots, merchants, princes."
+           data-zh="希腊文本回到意大利，被译成拉丁文，然后被<b>印刷</b>。一张原本只能手抄的地图，从此可以一次印出上百份，跟着不是学者的人走：船长、商人、君主。">
+          The Greek text comes back to Italy, is translated into Latin, and then <b>printed</b>. A map that had
+          to be copied by hand can now be reproduced by the hundred — and carried by people who are not
+          scholars: pilots, merchants, princes.</p>
+      </div>
+    </div>
+    <div class="gridfig" id="fig4" style="height:330px">
+      <div class="grid faint"></div><div id="dots4"></div><div id="sheets"></div>
+      <div class="counter" id="counter">1<small data-en="copies" data-zh="份">copies</small></div>
+    </div>
+    <div class="figcap" data-en="One worksheet, multiplied" data-zh="一份工作表，被复制成许多份">One worksheet, multiplied</div>
+    <div class="ctrls">
+      <button class="btn verm" id="printBtn" data-en="Print the edition" data-zh="印刷这一版">Print the edition</button>
+      <span class="stat" id="printState" data-en="One manuscript" data-zh="一册手抄本">One manuscript</span>
+      <button class="chip" data-src="3" data-en="Sources · 3, 4" data-zh="来源 · 3, 4">Sources · 3, 4</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S5 ================= -->
+<section class="station" id="s5">
+  <div class="wrap">
+    <div class="head">
+      <div class="no"><span data-en="Station" data-zh="第五站">Station</span><b>05</b></div>
+      <div>
+        <h3 class="place" data-en="Tordesillas — the line" data-zh="托德西利亚斯——那条线">Tordesillas — the line</h3>
+        <div class="date" data-en="7 June 1494 · Spain and Portugal, with a papal bull behind them"
+             data-zh="1494 年 6 月 7 日 · 西班牙与葡萄牙，背后是一道教皇诏书">7 June 1494 · Spain and Portugal, with a papal bull behind them</div>
+        <p class="lede" data-en="The two crowns agree on a meridian <b>370 leagues west of the Cape Verde Islands</b>. Everything east of it is Portugal's; everything west, Castile's. A line drawn with a ruler on a coordinate map decides who may trade where."
+           data-zh="两个王权约定一条经线：<b>佛得角群岛以西 370 里格</b>。线以东归葡萄牙，线以西归卡斯蒂利亚。用尺子在地图上画的一条线，决定了谁能去哪里做生意。">
+          The two crowns agree on a meridian <b>370 leagues west of the Cape Verde Islands</b>. Everything east
+          of it is Portugal's; everything west, Castile's. A line drawn with a ruler on a coordinate map decides
+          who may trade where.</p>
+      </div>
+    </div>
+    <div class="gridfig" id="fig5" style="height:360px">
+      <div class="grid"></div>
+      <div class="tint castile" id="tintC"></div>
+      <div class="tint portugal" id="tintP"></div>
+      <div id="dots5"></div>
+      <div class="meridian" id="meridian" tabindex="0" role="slider" aria-label="Tordesillas meridian longitude"
+           aria-valuemin="-80" aria-valuemax="-10" aria-valuenow="-47"><div class="knob" id="knob" data-en="THE LINE · 1494" data-zh="这条线 · 1494">THE LINE · 1494</div></div>
+      <div class="meridian anti" id="anti" hidden><div class="knob" data-en="THE HALF NOBODY DREW" data-zh="没有人画的那一半">THE HALF NOBODY DREW</div></div>
+    </div>
+    <div class="legend">
+      <span><i class="c"></i><span data-en="West of the line — Castile" data-zh="线以西——卡斯蒂利亚">West of the line — Castile</span></span>
+      <span><i class="p"></i><span data-en="East of the line — Portugal" data-zh="线以东——葡萄牙">East of the line — Portugal</span></span>
+      <span id="antiKey" hidden><i class="a"></i><span data-en="The other half, 133° E" data-zh="另一半，东经 133°">The other half, 133° E</span></span>
+      <span id="lonRead">47° W</span>
+    </div>
+    <div class="ledger2" id="ledger2"></div>
+    <div class="ctrls">
+      <button class="btn" id="resetBtn" data-en="Return to 1494" data-zh="回到 1494">Return to 1494</button>
+      <button class="btn verm" id="antiBtn" data-en="Draw the other half" data-zh="画出另一半">Draw the other half</button>
+      <span class="stat" data-en="Drag the line, or use ← →" data-zh="拖动这条线，或用左右方向键">Drag the line, or use ← →</span>
+      <button class="chip" data-src="7" data-en="Sources · 7, 8" data-zh="来源 · 7, 8">Sources · 7, 8</button>
+    </div>
+    <p class="note" id="comment5"
+       data-en="At the treaty position the eastern coast of Brazil falls to Portugal. The Moluccas — the islands where cloves grow — lie on the far side of the globe, and this treaty names no line there at all."
+       data-zh="在条约所定的位置上，巴西东岸落在葡萄牙一边。而长着丁香的那些岛屿，在地球的另一面——这份条约根本没有为那一面画线。">At the treaty position the eastern coast of Brazil falls to Portugal. The Moluccas — the islands where cloves grow — lie on the far side of the globe, and this treaty names no line there at all.</p>
+  </div>
+</section>
+
+<!-- ================= S6 ================= -->
+<section class="station" id="s6">
+  <div class="wrap">
+    <div class="head">
+      <div class="no"><span data-en="Station" data-zh="第六站">Station</span><b>06</b></div>
+      <div>
+        <h3 class="place" data-en="Goa, Hormuz, Malacca — the second line" data-zh="果阿、霍尔木兹、马六甲——第二条线">Goa, Hormuz, Malacca — the second line</h3>
+        <div class="date" data-en="c. 1500–1515 · the cartaz" data-zh="约 1500–1515 年 · 通行证制度">c. 1500–1515 · the <i>cartaz</i></div>
+        <p class="lede" data-en="The monsoon knowledge that took Vasco da Gama to Calicut in 1498 was written into <i>roteiros</i>, and then into an institution: a pass, the <b>cartaz</b>, sold at fortified ports. Without it a ship could be seized. Knowledge shared among Arab, Gujarati and Malay sailors became a licence that excluded them."
+           data-zh="1498 年把达·伽马送到卡利卡特的季风知识，先被写成<i>航路指南</i>，再被写成一个制度：一张在设防港口出售的通行证——<b>cartaz</b>。没有它，船可以被扣。原本在阿拉伯、古吉拉特与马来水手之间共享的知识，变成了把他们排除在外的许可证。">
+          The monsoon knowledge that took Vasco da Gama to Calicut in 1498 was written into <i>roteiros</i>,
+          and then into an institution: a pass, the <b>cartaz</b>, sold at fortified ports. Without it a ship
+          could be seized. Knowledge shared among Arab, Gujarati and Malay sailors became a licence that
+          excluded them.</p>
+      </div>
+    </div>
+    <div class="coda">
+      <div>
+        <div class="pass">
+          <div class="seal" id="seal">CART<br>AZ</div>
+          <h4><span data-en="Pass · cartaz" data-zh="通行证 · cartaz">Pass · <i>cartaz</i></span></h4>
+          <p id="passText" data-en="Let this ship pass to Calicut, and carry the goods named below. Given at Goa, under the seal of the captain. To sail without one is to be treated as an enemy."
+             data-zh="准许此船前往卡利卡特，并携带下列货物。此证发于果阿，盖船长之印。无证航行者，以敌船论处。">Let this ship pass to Calicut, and carry the goods named below. Given at Goa, under the seal of
+            the captain. To sail without one is to be treated as an enemy.</p>
+        </div>
+        <div class="ctrls">
+          <button class="btn verm" id="sealBtn" data-en="Seal it" data-zh="盖章">Seal it</button>
+        </div>
+      </div>
+      <div class="ports">
+        <div class="port"><b>Goa</b><span>1510 <i data-en="· the pass is issued here" data-zh="· 通行证在此签发">· the pass is issued here</i></span></div>
+        <div class="port"><b>Malacca</b><span>1511 <i data-en="· the strait is held" data-zh="· 海峡被控制">· the strait is held</i></span></div>
+        <div class="port"><b>Hormuz</b><span>1515 <i data-en="· the gulf is closed" data-zh="· 海湾被封锁">· the gulf is closed</i></span></div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:28px;font-size:16.5px;max-width:78ch"
+       data-en="Knowledge moved, and that is only exchange. Then it was written into an institution — and the institution decided who could trade. <b>That is where exchange becomes power.</b>"
+       data-zh="知识流动了，那只是交流。然后它被写进一个制度——而制度决定了谁能够做生意。<b>交流变成权力，就在这里。</b>">
+      Knowledge moved, and that is only exchange. Then it was written into an institution — and the institution
+      decided who could trade. <b>That is where exchange becomes power.</b></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;width:100%">
+    <span data-en="The Power to Draw Lines · Geography × Economic Dimension" data-zh="画线的权力 · 地理学 × 经济维度">The Power to Draw Lines · Geography × Economic Dimension</span>
+    <span>文博坤 · 1002</span>
+  </div>
+</footer>
+
+<button class="btn sm" id="srcBtn" data-en="Sources" data-zh="来源">Sources</button>
+<div id="scrim"></div>
+<aside id="drawer" aria-hidden="true">
+  <h3 data-en="Sources" data-zh="来源">Sources</h3>
+  <ol>
+    <li>Ptolemy, <i>Geography</i>, trans. J. L. Berggren and A. Jones (Princeton UP, 2000).</li>
+    <li>S. Brentjes, “Cartography in Islamic Societies,” in <i>The History of Cartography</i>, vol. 2, bk. 1 (Chicago, 1992).</li>
+    <li><i>The History of Cartography</i>, vol. 3: <i>Cartography in the European Renaissance</i> (Chicago, 2007), ch. 9.</li>
+    <li>Z. Shalev and C. Burnett, eds., <i>Ptolemy's Geography in the Renaissance</i> (Warburg Institute, 2011).</li>
+    <li>K. N. Chaudhuri, <i>Trade and Civilisation in the Indian Ocean</i> (Cambridge UP, 1985).</li>
+    <li>G. R. Tibbetts, <i>Arab Navigation in the Indian Ocean before the Coming of the Portuguese</i> (Royal Asiatic Society, 1971).</li>
+    <li>M. N. Pearson, <i>The Portuguese in India</i> (Cambridge UP, 1987).</li>
+    <li>S. Subrahmanyam, <i>The Portuguese Empire in Asia, 1500–1700</i> (Longman, 1993).</li>
+    <li><i>The Voyage of Vasco da Gama 1497–1499</i>, trans. E. G. Ravenstein (Hakluyt Society, 1898).</li>
+  </ol>
+  <p style="font-family:var(--sans);font-size:9.5px;color:var(--ink3);line-height:1.7;margin-top:18px"
+     data-en="Each station carries the numbers of the sources it relies on. Read the pages you cite."
+     data-zh="每一站都标注了它所依赖的来源编号。引用前请真的读过那几页。">Each station carries the numbers of the sources it relies on. Read the pages you cite.</p>
+</aside>
+
+<script>
+/* ------------------------------------------------------------------ data */
+const LON0=-80, LON1=140, LAT0=65, LAT1=-20;
+const px = lon => (lon-LON0)/(LON1-LON0)*100;
+const py = lat => (LAT0-lat)/(LAT0-LAT1)*100;
+const lonText = v => (v<0? Math.round(-v)+"° W" : Math.round(v)+"° E");
+
+const WORLD = [
+  {n:'Alexandria', lon:29.9, lat:31.2, key:1, left:1, cat:'Ptolemy’s catalogue, c. 150 CE'},
+  {n:'Meroë',      lon:33.9, lat:16.9},
+  {n:'Bactra',     lon:66.9, lat:36.7, key:1, up:1},
+  {n:'Gades',      lon:-6.3, lat:36.5, left:1},
+  {n:'Byzantium',  lon:29.0, lat:41.0},
+  {n:'Zeugma',     lon:37.9, lat:37.1},
+  {n:'Petra',      lon:35.4, lat:30.4},
+  {n:'Taxila',     lon:72.8, lat:33.7, key:1},
+  {n:'Syene',      lon:32.9, lat:24.1},
+  {n:'Muziris',    lon:76.2, lat:10.2, key:1},
+  {n:'Rome',       lon:12.5, lat:41.9, left:1},
+  {n:'Athens',     lon:23.7, lat:38.0},
+  {n:'Carthage',   lon:10.3, lat:36.9},
+  {n:'Babylon',    lon:44.4, lat:32.5},
+  {n:'Ecbatana',   lon:48.5, lat:34.8},
+  {n:'Antioch',    lon:36.2, lat:36.2},
+  {n:'Jerusalem',  lon:35.2, lat:31.8},
+  {n:'Merv',       lon:61.8, lat:37.6},
+  {n:'Marakanda',  lon:67.0, lat:39.7},
+  {n:'Palmyra',    lon:38.3, lat:34.6},
+  {n:'Cyrene',     lon:21.9, lat:32.8},
+  {n:'Leptis',     lon:14.3, lat:32.6},
+  {n:'Massilia',   lon:5.4,  lat:43.3},
+  {n:'Lugdunum',   lon:4.8,  lat:45.8},
+  {n:'Londinium',  lon:-0.1, lat:51.5, left:1},
+  {n:'Eboracum',   lon:-1.1, lat:53.9, left:1},
+  {n:'Tanais',     lon:39.2, lat:47.3},
+  {n:'Olbia',      lon:31.9, lat:46.7},
+  {n:'Aksum',      lon:38.7, lat:14.1},
+  {n:'Tarraco',    lon:1.3,  lat:41.1},
+  {n:'Carthago Nova', lon:-1.0, lat:37.6, left:1},
+  {n:'Hecatompylos',  lon:54.0, lat:35.9}
+];
+
+const LEDGER = WORLD.filter(p=>p.key || ['Rome','Athens','Carthage','Babylon','Merv','Londinium'].includes(p.n));
+
+/* ------------------------------------------------------------------ i18n */
+let LANG='en';
+function setLang(l){
+  LANG=l;
+  document.documentElement.lang = l==='zh'?'zh-Hans':'en';
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on', b.dataset.lang===l));
+  document.querySelectorAll('[data-en]').forEach(el=>{
+    const v = el.dataset[l];
+    if(v!==undefined) el.innerHTML = v;
+  });
+  document.querySelectorAll('[data-ph-en]').forEach(el=>{ el.placeholder = el.dataset['ph'+l]; });
+  try{localStorage.setItem('a2lang',l)}catch(e){}
+  document.dispatchEvent(new CustomEvent('langchange'));
+}
+
+/* ------------------------------------------------------------------ furniture */
+function furniture(fig, opts){
+  opts = opts||{};
+  const items=[];
+  const put=(cls, css, txt, lat)=>{
+    const d=document.createElement('div'); d.className=cls; d.style.cssText=css;
+    if(txt) d.textContent=txt;
+    fig.appendChild(d);
+    if(lat!==undefined) items.push({el:d, lat:lat, kind:cls});
+    return d;
+  };
+  const eq = put('equator', 'top:'+py(0)+'%', '', 0);
+  const eqs=document.createElement('span');
+  eqs.className='furni'; eqs.style.cssText='left:7px;top:-12px;font-size:7px;letter-spacing:.18em';
+  eqs.textContent='AEQUATOR · 0°';
+  eq.appendChild(eqs);
+  put('tropic','top:'+py(23.44)+'%','',23.44);
+  put('tropic','top:'+py(-23.44)+'%','',-23.44);
+  [60,40,20].forEach(la=>{
+    const d=put('furni lat','top:'+py(la)+'%', la+'° N', la);
+  });
+  [-60,-20,20,60,100].forEach(lo=>{
+    const d=put('furni lon','left:'+px(lo)+'%', (lo<0?(-lo)+'° W':lo+'° E'));
+  });
+  const rose=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  rose.setAttribute('class','rose');
+  rose.setAttribute('width','30'); rose.setAttribute('height','30'); rose.setAttribute('viewBox','0 0 30 30');
+  const pos = {tr:'right:12px;top:12px', bl:'left:10px;bottom:10px', br:'right:12px;bottom:10px'}[opts.rose||'tr'];
+  rose.setAttribute('style', pos);
+  rose.innerHTML='<circle cx="15" cy="15" r="10.5" fill="none" stroke="#7A7062" stroke-width=".5"/>'+
+    '<path d="M15 4 L18 15 L15 26 L12 15 Z" fill="#A63A2B" opacity=".8"/>'+
+    '<path d="M4 15 L15 12 L26 15 L15 18 Z" fill="none" stroke="#4E463A" stroke-width=".5"/>'+
+    '<text x="15" y="8" text-anchor="middle" font-size="4.6" fill="#4E463A" font-family="Segoe UI">N</text>';
+  fig.appendChild(rose);
+  return {
+    flip(f){
+      items.forEach(o=>{
+        o.el.style.top = (f? (100-py(o.lat)) : py(o.lat)) + '%';
+        if(o.kind==='furni lat'){
+          const a=Math.abs(o.lat);
+          o.el.textContent = a+'° '+(f? (o.lat>0?'S':'N') : (o.lat>0?'N':'S'));
+        }
+      });
+    }
+  };
+}
+
+/* ------------------------------------------------------------------ plot */
+function plot(host, list, opts){
+  opts = opts||{};
+  const made=[];
+  list.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='place-dot'+(opts.dim?' dim':'');
+    d.style.left=px(p.lon)+'%'; d.style.top=py(p.lat)+'%';
+    d.title = p.n+' · '+p.lat.toFixed(1)+'° N, '+Math.abs(p.lon).toFixed(1)+'° '+(p.lon<0?'W':'E');
+    host.appendChild(d);
+    let l=null;
+    if(p.key){
+      l=document.createElement('div');
+      l.className='place-label'+(p.left?' left':'')+(p.up?' up':'');
+      l.textContent=p.n; l.style.left=px(p.lon)+'%'; l.style.top=py(p.lat)+'%';
+      host.appendChild(l);
+    }
+    made.push({p,d,l});
+  });
+  return made;
+}
+function flipAll(made, flipped){
+  made.forEach(o=>{
+    const y = flipped ? (100-py(o.p.lat)) : py(o.p.lat);
+    o.d.style.top=y+'%'; if(o.l) o.l.style.top=y+'%';
+  });
+}
+
+/* ------------------------------------------------------------------ station 1 */
+(function(){
+  const fig=document.getElementById('fig1');
+  furniture(fig);
+  const made=plot(document.getElementById('dots1'), LEDGER);
+  const ledger=document.getElementById('ledger');
+  const rows=[];
+  LEDGER.forEach(p=>{
+    const r=document.createElement('div');
+    r.className='row';
+    r.innerHTML='<b>'+p.n+'</b><span>'+p.lat.toFixed(1)+'° N &nbsp; '+Math.abs(p.lon).toFixed(1)+'° '+(p.lon<0?'W':'E')+'</span>';
+    ledger.appendChild(r);
+    const m=made.find(x=>x.p.n===p.n);
+    r.addEventListener('mouseenter',()=>{ if(m){m.d.classList.add('hi'); if(m.l)m.l.style.opacity=1;} });
+    r.addEventListener('mouseleave',()=>{ if(m){m.d.classList.remove('hi');} });
+    rows.push({p,r,m});
+  });
+  const input=document.getElementById('find');
+  input.addEventListener('input',()=>{
+    const q=input.value.trim().toLowerCase();
+    rows.forEach(({p,r})=>{
+      const hit = !q || p.n.toLowerCase().includes(q) || (p.lat.toFixed(1)+'').includes(q);
+      r.classList.toggle('hide', !hit);
+    });
+  });
+})();
+
+/* ------------------------------------------------------------------ station 2 */
+(function(){
+  const fig=document.getElementById('fig2');
+  furniture(fig,{rose:'bl'});
+  const box=document.getElementById('climes');
+  const bounds=[65,55,45,36,28,21,14,-20];
+  const roman=['I','II','III','IV','V','VI','VII'];
+  for(let i=0;i<7;i++){
+    const top=py(bounds[i]), bot=py(bounds[i+1]);
+    const d=document.createElement('div');
+    d.className='clime'; d.style.top=top+'%'; d.style.height=(bot-top)+'%';
+    d.innerHTML='<span>'+roman[i]+'</span>';
+    box.appendChild(d);
+  }
+  plot(document.getElementById('dots2'), WORLD);
+  const btn=document.getElementById('climeBtn'), state=document.getElementById('climeState');
+  const set=on=>{
+    document.querySelectorAll('#climes .clime').forEach(el=>el.classList.toggle('on',on));
+    document.querySelectorAll('#dots2 .place-dot').forEach(el=>el.classList.toggle('dim',on));
+    btn.dataset.en = on?'Hide the climes':'Show the seven climes';
+    btn.dataset.zh = on?'收起气候带':'显示七气候带';
+    btn.textContent = btn.dataset[LANG];
+    state.dataset.en = on?'Al-Khwārizmī, c. 833':"Ptolemy's table";
+    state.dataset.zh = on?'花拉子米，约 833 年':'托勒密的表格';
+    state.textContent = state.dataset[LANG];
+  };
+  btn.addEventListener('click',()=>{ btn.dataset.on = btn.dataset.on==='1'?'0':'1'; set(btn.dataset.on==='1'); });
+})();
+
+/* ------------------------------------------------------------------ station 3 */
+(function(){
+  const fig=document.getElementById('fig3');
+  const F=furniture(fig,{rose:'bl'});
+  const made=plot(document.getElementById('dots3'), WORLD, {dim:true});
+  const btn=document.getElementById('turnBtn'), state=document.getElementById('turnState');
+  const grid=document.getElementById('grid3'), cap=document.getElementById('cap3'), orient=document.getElementById('orient3');
+  let flipped=false;
+  btn.addEventListener('click',()=>{
+    flipped=!flipped;
+    grid.style.transform = flipped? 'rotate(180deg)':'none';
+    flipAll(made, flipped);
+    F.flip(flipped);
+    orient.textContent = flipped?'S ↑':'N ↑';
+    cap.dataset.en = flipped?'South at the top — al-Idrīsī, 1154':'North at the top — our convention';
+    cap.dataset.zh = flipped?'南在上——伊德里西，1154 年':'北在上——我们的约定';
+    cap.textContent = cap.dataset[LANG];
+    state.dataset.en = flipped?'South at the top':'North at the top';
+    state.dataset.zh = flipped?'南在上':'北在上';
+    state.textContent = state.dataset[LANG];
+    btn.dataset.en = flipped?'Turn it back':'Turn the map';
+    btn.dataset.zh = flipped?'翻回来':'翻转地图';
+    btn.textContent = btn.dataset[LANG];
+    document.getElementById('sheetgrid').classList.remove('on');
+  });
+  const sg=document.getElementById('sheetgrid');
+  const roman7=['I','II','III','IV','V','VI','VII'];
+  const cb=[65,55,45,36,28,21,14,-20];
+  for(let r=0;r<7;r++){
+    const top=py(cb[r]), h=py(cb[r+1])-py(cb[r]);
+    const lab=document.createElement('div');
+    lab.className='rowlab'; lab.style.cssText='left:0;width:100%;top:'+top+'%;height:'+h+'%';
+    lab.textContent=roman7[r];
+    sg.appendChild(lab);
+    for(let c=0;c<10;c++){
+      const d=document.createElement('div');
+      d.style.cssText='left:'+(c*10)+'%;width:10%;top:'+top+'%;height:'+h+'%';
+      sg.appendChild(d);
+    }
+  }
+  for(let c=0;c<10;c++){
+    const n=document.createElement('div');
+    n.className='collab'; n.style.cssText='left:'+(c*10)+'%;width:10%;top:0;height:12px';
+    n.textContent=String(c+1);
+    sg.appendChild(n);
+  }
+  const sb=document.getElementById('sheetBtn');
+  sb.addEventListener('click',()=>{
+    const on = !sg.classList.contains('on');
+    sg.classList.toggle('on', on);
+    sb.dataset.en = on?'Hide the 70 sheets':'Show the 70 sheets';
+    sb.dataset.zh = on?'收起图幅':'显示七十幅图幅';
+    sb.textContent = sb.dataset[LANG];
+  });
+})();
+
+/* ------------------------------------------------------------------ station 4 */
+(function(){
+  const fig=document.getElementById('fig4');
+  furniture(fig);
+  plot(document.getElementById('dots4'), WORLD, {dim:true});
+  const box=document.getElementById('sheets'), btn=document.getElementById('printBtn'),
+        state=document.getElementById('printState'), counter=document.getElementById('counter');
+  for(let i=0;i<9;i++){
+    const s=document.createElement('div'); s.className='sheet';
+    s.innerHTML='<span>FOL. '+String(i+1).padStart(2,'0')+'</span>';
+    box.appendChild(s);
+  }
+  let printed=false, t=null;
+  const count=(from,to,ms)=>{
+    clearInterval(t); const t0=performance.now();
+    t=setInterval(()=>{
+      const k=Math.min(1,(performance.now()-t0)/ms);
+      counter.firstChild.nodeValue = Math.round(from+(to-from)*k);
+      if(k>=1) clearInterval(t);
+    },30);
+  };
+  btn.addEventListener('click',()=>{
+    printed=!printed;
+    document.querySelectorAll('.sheet').forEach((s,i)=>{
+      if(printed){
+        const a=(i-4)*7;
+        s.style.transform='translate('+(a*1.8)+'px,'+(Math.abs(a)*-0.9)+'px) rotate('+(a*0.55)+'deg)';
+        s.style.zIndex=10+i;
+      } else { s.style.transform='none'; s.style.zIndex=3; }
+    });
+    counter.classList.toggle('on', printed);
+    if(printed) count(1, 300, 900);
+    state.dataset.en = printed?'Bologna, 1477 — an edition of hundreds':'One manuscript';
+    state.dataset.zh = printed?'博洛尼亚，1477 年——一次印出上百份':'一册手抄本';
+    state.textContent = state.dataset[LANG];
+    btn.dataset.en = printed?'Back to one copy':'Print the edition';
+    btn.dataset.zh = printed?'回到一册':'印刷这一版';
+    btn.textContent = btn.dataset[LANG];
+  });
+})();
+
+/* ------------------------------------------------------------------ station 5 */
+(function(){
+  const PLACES=[
+    {n:'Lisbon',       lon:-9.1,  lat:38.7},
+    {n:'Tordesillas',  lon:-5.0,  lat:41.5},
+    {n:'Cape Verde',   lon:-23.5, lat:15.0, up:1},
+    {n:'Porto Seguro', lon:-39.1, lat:-16.4},
+    {n:'Hispaniola',   lon:-70.7, lat:19.0},
+    {n:'Malindi',      lon:40.1,  lat:-3.2},
+    {n:'Calicut',      lon:75.8,  lat:11.3},
+    {n:'Ternate',      lon:127.4, lat:0.8, left:1}
+  ];
+  const fig=document.getElementById('fig5');
+  furniture(fig,{rose:'bl'});
+  const host=document.getElementById('dots5');
+  const mer=document.getElementById('meridian'), anti=document.getElementById('anti');
+  const tc=document.getElementById('tintC'), tp=document.getElementById('tintP');
+  const lonRead=document.getElementById('lonRead'), ledger=document.getElementById('ledger2');
+  const comment=document.getElementById('comment5'), antiKey=document.getElementById('antiKey');
+
+  PLACES.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='place-dot'+(p.n==='Tordesillas'?' spot':'');
+    d.style.left=px(p.lon)+'%'; d.style.top=py(p.lat)+'%';
+    host.appendChild(d);
+    const l=document.createElement('div');
+    l.className='place-label'+(p.left?' left':'')+(p.up?' up':'');
+    l.textContent=p.n; l.style.left=px(p.lon)+'%'; l.style.top=py(p.lat)+'%';
+    host.appendChild(l);
+  });
+
+  const ROWS=[
+    {k:'Porto Seguro', kind:'side'},
+    {k:'Hispaniola',   kind:'side'},
+    {k:'Cape Verde',   kind:'anchor'},
+    {k:'Ternate',      kind:'none'}
+  ];
+  const tags={};
+  ROWS.forEach(r=>{
+    const el=document.createElement('div'); el.className='lrow';
+    el.innerHTML='<span>'+r.k+'</span><span class="tag n">—</span>';
+    ledger.appendChild(el); tags[r.k]=el.querySelector('.tag');
+  });
+
+  let lon=-47, showAnti=false; const TICK=-47;
+  const antiLon = l => { let a=l+180; if(a>140) a-=360; return a; };
+
+  function render(){
+    const x=px(lon);
+    mer.style.left=x+'%';
+    tc.style.width=x+'%';
+    tp.style.left=x+'%';
+    lonRead.textContent=lonText(lon);
+    mer.setAttribute('aria-valuenow',lon.toFixed(0));
+    const a=antiLon(lon);
+    const visible = a>LON0+2 && a<LON1-2;
+    anti.hidden = !(showAnti && visible);
+    if(!anti.hidden){ anti.style.left=px(a)+'%'; antiKey.hidden=false;
+      anti.querySelector('.knob').classList.toggle('left', px(a)>76);
+      antiKey.lastElementChild.textContent = (LANG==='en'?'The other half, ':'另一半，')+lonText(a); }
+    else { antiKey.hidden=true; }
+
+    ROWS.forEach(r=>{
+      const t=tags[r.k];
+      if(r.kind==='anchor'){ t.textContent = LANG==='en'?'ANCHOR':'基准点'; t.className='tag n'; return; }
+      if(r.kind==='none'){
+        if(showAnti && visible){
+          t.textContent = LANG==='en'?'DISPUTED 1494–1529':'1494–1529 争议中';
+          t.className='tag d';
+        } else {
+          t.textContent = LANG==='en'?'NO LINE NAMED':'未画线';
+          t.className='tag n';
+        }
+        return;
+      }
+      const p=PLACES.find(z=>z.n===r.k);
+      const east = p.lon > lon;
+      t.textContent = east ? (LANG==='en'?'PORTUGAL':'葡萄牙') : (LANG==='en'?'CASTILE':'卡斯蒂利亚');
+      t.className = east?'tag p':'tag c';
+    });
+
+    const near = Math.abs(lon-TICK)<7;
+    if(showAnti && visible){
+      comment.dataset.en = 'The other half of the meridian falls at 133° E — five degrees from the clove islands. '+
+        'The treaty named no line there, so the Moluccas stayed contested until Zaragoza, 1529.';
+      comment.dataset.zh = '这条经线的另一半落在东经 133°——离丁香群岛只有五度。条约没有为那一面画线，'+
+        '所以摩鹿加群岛一直争到 1529 年的萨拉戈萨条约。';
+    } else if(near){
+      comment.dataset.en = 'At the treaty position the eastern coast of Brazil falls to Portugal. The Moluccas — the islands where cloves grow — lie on the far side of the globe, and this treaty names no line there at all.';
+      comment.dataset.zh = '在条约所定的位置上，巴西东岸落在葡萄牙一边。而长着丁香的那些岛屿，在地球的另一面——这份条约根本没有为那一面画线。';
+    } else {
+      comment.dataset.en = 'Move the line and the ocean changes hands. The coordinates do not move; only the ruler does.';
+      comment.dataset.zh = '移动这条线，海洋就换了主人。坐标没有动，动的只是那把尺子。';
+    }
+    comment.innerHTML = comment.dataset[LANG];
+  }
+  function setFromEvent(e){
+    const r=fig.getBoundingClientRect();
+    const x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+    lon=Math.min(-10,Math.max(-80, LON0 + x*(LON1-LON0)));
+    render();
+  }
+  let drag=false;
+  mer.addEventListener('pointerdown',e=>{drag=true; mer.setPointerCapture(e.pointerId); e.preventDefault();});
+  fig.addEventListener('pointermove',e=>{ if(drag) setFromEvent(e); });
+  window.addEventListener('pointerup',()=>{drag=false;});
+  fig.addEventListener('pointerdown',e=>{ if(e.target.closest('.meridian')) return; drag=true; setFromEvent(e); });
+  mer.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'){ lon=Math.max(-80,lon-2); render(); e.preventDefault(); }
+    if(e.key==='ArrowRight'){ lon=Math.min(-10,lon+2); render(); e.preventDefault(); }
+  });
+  document.getElementById('resetBtn').addEventListener('click',()=>{ lon=TICK; render(); });
+  document.getElementById('antiBtn').addEventListener('click',()=>{
+    showAnti=!showAnti;
+    const b=document.getElementById('antiBtn');
+    b.dataset.en = showAnti?'Hide the other half':'Draw the other half';
+    b.dataset.zh = showAnti?'收起另一半':'画出另一半';
+    b.textContent=b.dataset[LANG];
+    render();
+  });
+  document.addEventListener('langchange',render);
+
+  const qs=new URLSearchParams(location.search);
+  if(qs.has('line')) lon=Math.min(-10,Math.max(-80,parseFloat(qs.get('line'))));
+  render();
+})();
+
+/* ------------------------------------------------------------------ station 6 */
+(function(){
+  const seal=document.getElementById('seal'), btn=document.getElementById('sealBtn'), txt=document.getElementById('passText');
+  btn.addEventListener('click',()=>{
+    const on=!seal.classList.contains('stamped');
+    seal.classList.toggle('stamped',on);
+    txt.dataset.en = on
+      ? 'Sealed at Goa. This ship may pass to Calicut and may carry the goods named below. Any ship sailing without this paper is lawful prize.'
+      : 'Let this ship pass to Calicut, and carry the goods named below. Given at Goa, under the seal of the captain. To sail without one is to be treated as an enemy.';
+    txt.dataset.zh = on
+      ? '已在于果阿盖印。此船准予前往卡利卡特，准予携带下列货物。无此纸而航行者，视为合法战利品。'
+      : '准许此船前往卡利卡特，并携带下列货物。此证发于果阿，盖船长之印。无证航行者，以敌船论处。';
+    txt.innerHTML=txt.dataset[LANG];
+    btn.dataset.en = on?'Lift the seal':'Seal it';
+    btn.dataset.zh = on?'揭下印章':'盖章';
+    btn.textContent=btn.dataset[LANG];
+  });
+})();
+
+/* ------------------------------------------------------------------ drawer */
+(function(){
+  const drawer=document.getElementById('drawer'), scrim=document.getElementById('scrim');
+  const open=o=>{ drawer.classList.toggle('open',o); scrim.classList.toggle('on',o); drawer.setAttribute('aria-hidden',!o); };
+  document.getElementById('srcBtn').addEventListener('click',()=>open(true));
+  scrim.addEventListener('click',()=>open(false));
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') open(false); });
+  document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>open(true)));
+})();
+
+/* ------------------------------------------------------------------ lang wiring */
+document.querySelectorAll('#lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+try{ const saved=localStorage.getItem('a2lang'); if(saved) setLang(saved); }catch(e){}
+const dbgLang=new URLSearchParams(location.search).get('lang');
+if(dbgLang==='zh'||dbgLang==='en') setLang(dbgLang);
+
+/* ------------------------------------------------------------------ progress + rail */
+(function(){
+  const prog=document.getElementById('prog');
+  window.addEventListener('scroll',()=>{
+    const h=document.documentElement.scrollHeight-window.innerHeight;
+    prog.style.width=(h>0? (window.scrollY/h*100):0)+'%';
+  },{passive:true});
+  const dots=[...document.querySelectorAll('.rail a')];
+  const secs=dots.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  if(!secs.length) return;
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){
+      dots.forEach(d=>d.classList.toggle('on', d.getAttribute('href')==='#'+e.target.id));
+    }});
+  },{threshold:.45});
+  secs.forEach(s=>io.observe(s));
+})();
+
+/* ------------------------------------------------------------------ poster mode */
+(function(){
+  const qs=new URLSearchParams(location.search);
+  if(!qs.has('poster')) return;
+  const n=qs.get('poster');
+  if(n==='0'||n==='cover') return;
+  document.body.classList.add('poster');
+  const target=document.getElementById('s'+n);
+  if(!target) return;
+  document.querySelectorAll('.station').forEach(s=>{ if(s!==target) s.remove(); });
+  if(qs.get('climes')==='1') document.getElementById('climeBtn').click();
+  if(qs.get('flip')==='1') document.getElementById('turnBtn').click();
+  if(qs.get('sheets')==='1') document.getElementById('sheetBtn').click();
+  if(qs.get('print')==='1') document.getElementById('printBtn').click();
+  if(qs.get('anti')==='1') document.getElementById('antiBtn').click();
+  if(qs.get('seal')==='1') document.getElementById('sealBtn').click();
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
